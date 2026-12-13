@@ -1,0 +1,5 @@
+# A golden test: what this prints must match greet.out. Record it with sinew test --update.
+use my_package
+
+print(my_package.greet("Ada"))
+print(my_package.change(80, 100))

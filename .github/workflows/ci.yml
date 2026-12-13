@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install sinew
+        run: |
+          curl -fsSL https://github.com/BarPos/Sinew/releases/latest/download/install.sh | sh -s -- --user --no-modify-path
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Check the code
+        run: sinew check src/*.snw tests/*.snw
+
+      - name: Run the tests
+        run: sinew test
+
+      - name: Pack the archive
+        run: sinew pack

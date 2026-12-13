@@ -1,0 +1,43 @@
+name: release
+
+# Push a tag such as v0.2.0 to publish that version: the tests run, sinew pack builds the archive,
+# and a GitHub release with the archive attached is created. sinew add owner/repo reads those releases.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install sinew
+        run: |
+          curl -fsSL https://github.com/BarPos/Sinew/releases/latest/download/install.sh | sh -s -- --user --no-modify-path
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Check that the tag matches sinew.toml
+        run: |
+          version=$(sed -n 's/^version *= *"\(.*\)"/\1/p' sinew.toml | head -n 1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::the tag is $GITHUB_REF_NAME, but sinew.toml says version = \"$version\"; tag v$version instead"
+            exit 1
+          fi
+
+      - name: Run the tests
+        run: sinew test
+
+      - name: Pack the archive
+        run: sinew pack --url "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/{name}-{version}.zip"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" .sinew/build/*.zip \
+            --title "$GITHUB_REF_NAME" \
+            --notes "Install with: \`sinew add $GITHUB_REPOSITORY\`"

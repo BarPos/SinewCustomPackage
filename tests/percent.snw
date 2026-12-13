@@ -1,0 +1,6 @@
+# A check: this test passes when every expect holds.
+use my_package
+
+expect my_package.percent(25, 200) == 12.5
+expect my_package.change(80, 100) == 25
+expect my_package.change(100, 80) == -20

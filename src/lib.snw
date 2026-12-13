@@ -1,0 +1,13 @@
+# my-package: a sample Sinew package. Replace these functions with your own.
+# Everything defined at top level is public, except names that start with _.
+
+_hundred = 100
+
+# What share of a whole a part is, in percent: percent(25, 200) is 12.5.
+fn percent(part, whole) = part / whole * _hundred
+
+# The change from one amount to another, in percent: change(80, 100) is 25.
+fn change(before, after) = (after - before) / before * _hundred
+
+# A greeting, to show text functions: greet("Ada") is "Hello, Ada!".
+fn greet(who) = "Hello, {who}!"
